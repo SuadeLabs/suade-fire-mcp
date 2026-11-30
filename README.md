@@ -88,7 +88,8 @@ warranty, SLA or support commitment.
   mapping against the FIRE definitions. Nothing here is a Suade recommendation for regulatory
   reporting.
 - **Nothing you send is stored.** Tool arguments, including records you validate, are not
-  persisted, and the server doesn't log them.
+  persisted or logged. When a call fails, its error message is logged, and it can quote a name
+  you passed, such as an example name.
 
 ## Contributing
 
