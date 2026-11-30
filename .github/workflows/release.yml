@@ -122,7 +122,7 @@ jobs:
 
   # Lists the release in the MCP Registry (registry.modelcontextprotocol.io).
   # GitHub OIDC proves this repo belongs to the SuadeLabs org, which owns the
-  # io.github.suadelabs/ namespace. Full releases only.
+  # io.github.SuadeLabs/ namespace. Full releases only.
   mcp-registry:
     needs: pypi
     if: ${{ !contains(github.ref_name, '-') }}

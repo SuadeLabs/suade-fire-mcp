@@ -49,6 +49,15 @@ def test_get_enum_definitions_raises_when_not_found():
         docs.get_enum_definitions("repayment_type", "customer")
 
 
+def test_get_enum_definitions_finds_extension_field_docs():
+    from fire_mcp import catalog
+
+    defs = catalog.get_enum_definitions("loan", "foreclosure_status")
+    assert "post_sale" in defs.definitions
+    assert "reo" in defs.definitions
+    assert defs.undocumented_values == []
+
+
 def test_docs_with_windows_line_endings_parse_like_unix_ones(tmp_path, monkeypatch):
     # read_text uses universal newlines, so a CRLF doc never reaches the
     # parsers with a stray \r -- this pins that behaviour.

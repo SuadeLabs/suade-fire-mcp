@@ -75,14 +75,15 @@ def create_server() -> MCPServer:
 
 
 def _split_env_list(name: str) -> list[str]:
-    raw = os.environ.get(name)
-    if not raw:
+    raw = os.environ.get(name) or ""
+    items = [item.strip() for item in raw.split(",") if item.strip()]
+    if not items:
         raise RuntimeError(
             f"{name} is not set. Streamable HTTP transport requires it -- without an "
             f"explicit allow-list, every request from a real hostname is rejected. Set it "
             f"to a comma-separated list, e.g. {name}=fire-mcp.example.com."
         )
-    return [item.strip() for item in raw.split(",") if item.strip()]
+    return items
 
 
 def _run_streamable_http(mcp: MCPServer) -> None:

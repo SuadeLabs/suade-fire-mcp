@@ -68,3 +68,18 @@ def test_completion_round_trips_through_a_client():
     result = anyio.run(run)
     assert result.completion.values
     assert all(v.startswith("bond") for v in result.completion.values)
+
+
+def test_property_resource_and_completion_include_extension_docs():
+    from mcp import Client
+
+    completion = _complete("fire://properties/{field}", "field", "foreclosure_status")
+    assert "foreclosure_status" in completion.values
+
+    async def run():
+        async with Client(server.create_server()) as client:
+            return await client.read_resource("fire://properties/foreclosure_status")
+
+    result = anyio.run(run)
+    assert result.contents
+    assert "foreclosure" in result.contents[0].text.lower()

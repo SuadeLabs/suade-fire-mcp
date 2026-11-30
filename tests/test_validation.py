@@ -127,3 +127,20 @@ def test_unknown_jurisdiction_is_rejected():
 def test_jurisdiction_is_case_insensitive():
     record = {"id": "L1", "date": "2020-01-01T00:00:00Z"}
     assert validation.validate_record("loan", record, jurisdiction="us") == []
+
+
+def test_strict_mode_flags_extension_field_without_matching_jurisdiction():
+    record = {
+        "id": "L1",
+        "date": "2020-01-01T00:00:00Z",
+        "foreclosure_status": "post_sale",
+    }
+    issues = validation.validate_record("loan", record, strict=True)
+    assert [(i.path, i.kind) for i in issues] == [
+        ("foreclosure_status", "unknown_field")
+    ]
+    assert "US" in issues[0].message
+
+    assert (
+        validation.validate_record("loan", record, jurisdiction="US", strict=True) == []
+    )

@@ -21,7 +21,7 @@ pytest
 ruff check . && black --check .
 ```
 
-CI runs these on Python 3.10, 3.12 and 3.13 against the FIRE release pinned by
+CI runs these on Python 3.10, 3.11, 3.12 and 3.13 against the FIRE release pinned by
 `ARG FIRE_VERSION` in the `Dockerfile`, which is the single source of truth for the FIRE
 version. A non-blocking job also runs the tests against FIRE `master`, and a `package` job
 builds and smoke-tests the release wheel.

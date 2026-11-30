@@ -22,6 +22,13 @@ def test_split_env_list_requires_the_var(monkeypatch):
         server._split_env_list("FIRE_MCP_ALLOWED_HOSTS")
 
 
+@pytest.mark.parametrize("raw", ["", "   ", " , , "])
+def test_split_env_list_rejects_blank_or_comma_only(monkeypatch, raw):
+    monkeypatch.setenv("FIRE_MCP_ALLOWED_HOSTS", raw)
+    with pytest.raises(RuntimeError, match="FIRE_MCP_ALLOWED_HOSTS"):
+        server._split_env_list("FIRE_MCP_ALLOWED_HOSTS")
+
+
 def test_main_defaults_to_stdio(monkeypatch):
     monkeypatch.delenv("FIRE_MCP_TRANSPORT", raising=False)
     calls = []
