@@ -119,7 +119,9 @@ def find_examples(
     scored = []
     for name in loader.list_example_names():
         example = loader.load_example(name)
-        entities = sorted(example.get("data", {}))
+        entities = sorted(
+            e for e in example.get("data", {}) if catalog.is_known_entity(e)
+        )
         if entity is not None and entity not in entities:
             continue
         # Normalised like search/suggest_mapping, so "FX_SWAP", "FX Swap" and

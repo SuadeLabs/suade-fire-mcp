@@ -111,12 +111,17 @@ def _extract_h3_definitions(text: str) -> dict[str, str]:
     return definitions
 
 
-def get_enum_definitions(field: str, entity: str) -> dict[str, str]:
-    """Parse documentation/properties/<field>.md for the ###-level per-value
-    definitions that apply to `entity`, trying each structural tier above in
-    order. Raises EnumDocsNotFoundError if none matched or no doc exists.
+def get_enum_definitions(
+    field: str, entity: str, *, extension: bool = False
+) -> dict[str, str]:
+    """Parse documentation/properties/<field>.md (or the extension docs copy)
+    for the ###-level per-value definitions that apply to `entity`, trying each
+    structural tier above in order. Raises EnumDocsNotFoundError if none matched
+    or no doc exists.
     """
-    doc = load_field_doc(field)
+    doc = load_field_doc(field, extension=extension)
+    if doc is None and not extension:
+        doc = load_field_doc(field, extension=True)
     if doc is None:
         raise EnumDocsNotFoundError(field, entity)
     body = doc.full

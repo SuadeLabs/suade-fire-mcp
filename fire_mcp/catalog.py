@@ -168,7 +168,9 @@ def get_enum_definitions(entity: str, field_name: str) -> EnumDefinitions:
     field_obj = get_field(entity, field_name)
     if not field_obj.enum:
         raise FieldNotEnumError(entity, field_name)
-    raw_defs = docs.get_enum_definitions(field_name, entity)
+    extension = loader.load_extension_schema(entity)
+    is_extension = bool(extension and field_name in extension.get("properties", {}))
+    raw_defs = docs.get_enum_definitions(field_name, entity, extension=is_extension)
     definitions = {
         value: raw_defs[value] for value in field_obj.enum if value in raw_defs
     }

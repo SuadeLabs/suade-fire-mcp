@@ -60,9 +60,14 @@ class BatchValidationResult:
     referential_issues: list[ReferentialIssue]
 
 
-# Id values that can sensibly be compared as strings. Anything else (an object,
-# a nested list) is already reported as a type mismatch by schema validation.
+# Id values that can sensibly be compared as strings. Anything else (a bool,
+# an object, a nested list) is already reported as a type mismatch by schema
+# validation.
 _SCALAR_ID_TYPES = (str, int)
+
+
+def _is_scalar_id(value: Any) -> bool:
+    return isinstance(value, _SCALAR_ID_TYPES) and not isinstance(value, bool)
 
 
 def _item_problem(item: Any) -> validation.ValidationIssue | None:
@@ -92,7 +97,7 @@ def _index_present_ids(records: list[dict[str, Any]]) -> dict[str, set[str]]:
     present: dict[str, set[str]] = {}
     for item in records:
         record_id = item["record"].get("id")
-        if isinstance(record_id, _SCALAR_ID_TYPES):
+        if _is_scalar_id(record_id):
             present.setdefault(item["entity"], set()).add(str(record_id))
     return present
 
@@ -105,7 +110,7 @@ def _referential_issues_for(
     issues = []
     for field_name, expected_entity in SINGLE_ID_FIELD_ENTITY_MAP.items():
         value = record.get(field_name)
-        if not isinstance(value, _SCALAR_ID_TYPES):
+        if not _is_scalar_id(value):
             continue
         value = str(value)
         if value not in present.get(expected_entity, set()):
@@ -129,7 +134,7 @@ def _referential_issues_for(
         if not isinstance(values, list):
             continue
         for value in values:
-            if not isinstance(value, _SCALAR_ID_TYPES):
+            if not _is_scalar_id(value):
                 continue
             value = str(value)
             if value not in present.get(expected_entity, set()):

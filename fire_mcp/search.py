@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass, field
+from functools import lru_cache
 from typing import Any
 
 from rapidfuzz import fuzz, process
@@ -44,9 +45,6 @@ class _IndexEntry:
         return sorted(entity for entity, _, _ in self.variants)
 
 
-_INDEX_CACHE: list[_IndexEntry] | None = None
-
-
 def _mapping_score(source: str, target: str, **kwargs: Any) -> float:
     # token_set_ratio alone scores 100 whenever one name's words are a subset of
     # the other's, so every "x id" source tied with the bare `id` field. WRatio
@@ -76,11 +74,9 @@ def _build_index() -> list[_IndexEntry]:
     return list(entries.values())
 
 
+@lru_cache(maxsize=None)
 def _get_index() -> list[_IndexEntry]:
-    global _INDEX_CACHE
-    if _INDEX_CACHE is None:
-        _INDEX_CACHE = _build_index()
-    return _INDEX_CACHE
+    return _build_index()
 
 
 @dataclass

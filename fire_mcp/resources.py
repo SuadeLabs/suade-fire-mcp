@@ -52,7 +52,9 @@ _COMPLETION_SOURCES: dict[tuple[str, str], Callable[[], list[str]]] = {
     ("fire://extensions/{entity}", "entity"): lambda: [
         name for name in loader.list_extension_names() if catalog.is_known_entity(name)
     ],
-    ("fire://properties/{field}", "field"): loader.list_doc_names,
+    ("fire://properties/{field}", "field"): lambda: sorted(
+        set(loader.list_doc_names()) | set(loader.list_extension_doc_names())
+    ),
     ("fire://examples/{name}", "name"): loader.list_example_names,
 }
 
@@ -112,7 +114,7 @@ def register(mcp: MCPServer) -> None:
     @_resource(mcp, "fire://properties/{field}")
     def property_resource(field: str) -> str:
         """The markdown documentation for one FIRE field."""
-        doc = docs.load_field_doc(field)
+        doc = docs.load_field_doc(field) or docs.load_field_doc(field, extension=True)
         if doc is None:
             raise ValueError(f"No documentation found for field {field!r}.")
         return doc.full

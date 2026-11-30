@@ -120,6 +120,29 @@ def _schema_for(entity: str, jurisdiction: str | None) -> dict:
     return {**schema, "properties": merged_properties}
 
 
+@lru_cache(maxsize=None)
+def _validator_for(entity: str, jurisdiction: str | None) -> jsonschema.Draft7Validator:
+    return jsonschema.Draft7Validator(
+        _schema_for(entity, jurisdiction),
+        registry=refs.REGISTRY,
+        format_checker=jsonschema.Draft7Validator.FORMAT_CHECKER,
+    )
+
+
+@lru_cache(maxsize=None)
+def _known_fields_for(entity: str, jurisdiction: str | None) -> frozenset[str]:
+    base = set(refs.resolve_entity_schema(entity, with_extension=False)["properties"])
+    if jurisdiction is None:
+        return frozenset(base)
+    extension = loader.load_extension_schema(entity) or {}
+    ext_fields = {
+        name
+        for name, spec in extension.get("properties", {}).items()
+        if jurisdiction in (spec.get("jurisdictions") or [])
+    }
+    return frozenset(base | ext_fields)
+
+
 def validate_record(
     entity: str,
     record: dict,
@@ -129,12 +152,7 @@ def validate_record(
     catalog.ensure_known_entity(entity)
     if jurisdiction is not None:
         jurisdiction = canonical_jurisdiction(jurisdiction)
-    schema = _schema_for(entity, jurisdiction)
-    validator = jsonschema.Draft7Validator(
-        schema,
-        registry=refs.REGISTRY,
-        format_checker=jsonschema.Draft7Validator.FORMAT_CHECKER,
-    )
+    validator = _validator_for(entity, jurisdiction)
 
     issues = []
     for error in validator.iter_errors(record):
@@ -155,20 +173,29 @@ def validate_record(
     if strict:
         # FIRE's own schemas set additionalProperties: true, so jsonschema
         # never flags unrecognised keys -- diff manually against the
-        # inheritance-complete (allOf-merged), all-jurisdictions field set.
-        # Only top-level keys are checked; this does not recurse into nested
-        # objects/arrays.
-        known_fields = refs.resolve_entity_schema(entity, with_extension=True)[
-            "properties"
-        ]
-        for key in sorted(set(record) - set(known_fields)):
+        # inheritance-complete (allOf-merged) field set for the active
+        # jurisdiction (base only when jurisdiction is None). Only top-level
+        # keys are checked; this does not recurse into nested objects/arrays.
+        known_fields = _known_fields_for(entity, jurisdiction)
+        extension_props = (loader.load_extension_schema(entity) or {}).get(
+            "properties", {}
+        )
+        for key in sorted(set(record) - known_fields):
+            if key in extension_props:
+                jurs = ", ".join(extension_props[key].get("jurisdictions") or [])
+                message = (
+                    f"{key!r} is a jurisdiction extension field on {entity!r} "
+                    f"({jurs}), not validated without matching jurisdiction."
+                )
+            else:
+                message = (
+                    f"{key!r} is not a recognised FIRE field on {entity!r} "
+                    "(base schema or any jurisdiction extension)."
+                )
             issues.append(
                 ValidationIssue(
                     path=key,
-                    message=(
-                        f"{key!r} is not a recognised FIRE field on {entity!r} "
-                        "(base schema or any jurisdiction extension)."
-                    ),
+                    message=message,
                     kind="unknown_field",
                 )
             )

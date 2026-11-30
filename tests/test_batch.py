@@ -91,3 +91,21 @@ def test_validate_batch_does_not_split_a_string_ids_field_into_characters():
     result = batch.validate_batch(records)
     assert result.referential_issues == []
     assert any(i.kind == "type_mismatch" for i in result.records[0].issues)
+
+
+def test_validate_batch_ignores_boolean_ids_in_referential_checks():
+    records = [
+        {"entity": "customer", "record": {"id": True, "date": "2020-01-01T00:00:00Z"}},
+        {
+            "entity": "loan",
+            "record": {
+                "id": "L1",
+                "date": "2020-01-01T00:00:00Z",
+                "customer_id": False,
+            },
+        },
+    ]
+    result = batch.validate_batch(records)
+    assert result.referential_issues == []
+    assert any(i.kind == "type_mismatch" for i in result.records[0].issues)
+    assert any(i.kind == "type_mismatch" for i in result.records[1].issues)

@@ -7,7 +7,7 @@ on:
   # Weekly, so the fire-master job notices FIRE changes even when this repo is quiet.
   schedule:
     - cron: "0 6 * * 1"
-  # Lets docker-publish.yml run this whole workflow before it builds an image.
+  # Lets release.yml run this whole workflow before it publishes a release.
   workflow_call:
 
 permissions:
