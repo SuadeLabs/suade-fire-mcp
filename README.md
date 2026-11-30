@@ -52,7 +52,7 @@ All tools are read-only. Each one documents its parameters and result shape in i
 | `list_fields` | Summary of every field on an entity (type, required, enum or not) |
 | `search_fields` | Search field names, descriptions and enum values across entities |
 | `get_field` | Full detail on one field; optionally the definition of each enum value |
-| `find_examples` | FIRE's worked examples for a product type (e.g. "fx swap"), with the enum values they use |
+| `find_examples` | FIRE's worked examples for a product type (e.g. "cross-currency swap"), with the enum values they use |
 | `get_example` | One worked example in full |
 | `suggest_mapping` | Ranked candidate FIRE fields for up to 100 of your own field names |
 | `validate_record` | Check one record against an entity schema, optionally for a jurisdiction |
@@ -88,7 +88,7 @@ warranty, SLA or support commitment.
   mapping against the FIRE definitions. Nothing here is a Suade recommendation for regulatory
   reporting.
 - **Nothing you send is stored.** Tool arguments, including records you validate, are not
-  persisted and are only logged at DEBUG level.
+  persisted, and the server doesn't log them.
 
 ## Contributing
 
